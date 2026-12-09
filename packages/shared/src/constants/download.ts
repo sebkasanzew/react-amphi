@@ -39,8 +39,8 @@ export function parseDownloadSequence(data: string): { fileId: string; fileName:
 	if (endIndex === -1) return null
 
 	const content = data.slice(startIndex + prefix.length, endIndex)
-	const nameMatch = content.match(/name=([^:]+)/)
-	const idMatch = content.match(/id=([a-f0-9-]+)/i)
+	const nameMatch = /name=([^:]+)/.exec(content)
+	const idMatch = /id=([a-f0-9-]+)/i.exec(content)
 
 	if (!nameMatch || !idMatch) return null
 
