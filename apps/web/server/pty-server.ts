@@ -28,6 +28,7 @@ const CLI_ARGS = ['--conditions=production', path.join(CLI_PACKAGE_DIR, 'source/
 const MAX_RESTART_ATTEMPTS = 5
 const RESTART_DELAY_MS = 1000
 const RESTART_BACKOFF_MULTIPLIER = 2
+const ESC = '\u{1B}'
 
 // Create a clean environment for the CLI process
 // Filter out npm config variables that cause warnings
@@ -157,10 +158,10 @@ function sendStatusMessage(ws: WebSocket, type: string, message: string) {
 	// Send as ANSI escape sequence to display in terminal
 	const coloredMessage =
 		type === 'error'
-			? `\u{1B}[31m${message}\u{1B}[0m\r\n` // Red for errors
+			? `${ESC}[31m${message}${ESC}[0m\r\n` // Red for errors
 			: type === 'warning'
-				? `\u{1B}[33m${message}\u{1B}[0m\r\n` // Yellow for warnings
-				: `\u{1B}[36m${message}\u{1B}[0m\r\n` // Cyan for info
+				? `${ESC}[33m${message}${ESC}[0m\r\n` // Yellow for warnings
+				: `${ESC}[36m${message}${ESC}[0m\r\n` // Cyan for info
 	ws.send(coloredMessage)
 }
 
@@ -252,7 +253,7 @@ function spawnCLI(session: ClientSession): IPty | null {
 					}
 
 					// Clear screen and move cursor to top
-					session.ws.send('\u{1B}[2J\u{1B}[H')
+					session.ws.send(`${ESC}[2J${ESC}[H`)
 					sendStatusMessage(session.ws, 'info', '[System] Restarting CLI...')
 
 					const newPty = spawnCLI(session)

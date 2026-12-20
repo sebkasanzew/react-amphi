@@ -9,8 +9,10 @@
  * The PTY server intercepts these messages and the browser triggers downloads.
  */
 
+const ESC = '\u{1B}'
+
 // OSC sequence markers
-export const OSC_START = '\u{1B}]1337;'
+export const OSC_START = `${ESC}]1337;`
 export const OSC_END = '\u{7}'
 
 // Protocol prefix for file downloads
