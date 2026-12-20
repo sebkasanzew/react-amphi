@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test'
 
+const ESC = '\u{1B}'
+const ARROW_DOWN = `${ESC}[B`
+
 test.describe('Terminal Rendering Performance', () => {
 	test.beforeEach(async ({ page }) => {
 		await page.goto('/')
@@ -23,7 +26,7 @@ test.describe('Terminal Rendering Performance', () => {
 		await expect(page.locator('.xterm-rows')).toContainText('Main Menu')
 
 		// Track DOM mutations on the terminal screen
-		const mutationData = await page.evaluate(() => {
+		const mutationData = await page.evaluate((arrowDown) => {
 			return new Promise<{
 				totalMutations: number
 				fullRerenderDetected: boolean
@@ -74,7 +77,7 @@ test.describe('Terminal Rendering Performance', () => {
 				const hook = globalThis.__AMPHI_XTERM
 				if (hook?.ws) {
 					// Send arrow down to navigate menu (triggers terminal update)
-					hook.ws.send('\u{1B}[B') // Arrow down escape sequence
+					hook.ws.send(arrowDown) // Arrow down escape sequence
 				}
 
 				// Wait for mutations to settle
@@ -87,7 +90,7 @@ test.describe('Terminal Rendering Performance', () => {
 					})
 				}, 1000) // Wait 1 second for mutations
 			})
-		})
+		}, ARROW_DOWN)
 
 		// Verify no full rerender occurred
 		expect(mutationData.fullRerenderDetected).toBe(false)
@@ -137,10 +140,10 @@ test.describe('Terminal Rendering Performance', () => {
 		const beforeBuffer = await page.locator('.xterm-screen').screenshot()
 
 		// Send navigation input
-		await page.evaluate(() => {
+		await page.evaluate((arrowDown) => {
 			const hook = globalThis.__AMPHI_XTERM
-			hook?.ws?.send?.('\u{1B}[B') // Arrow down
-		})
+			hook?.ws?.send?.(arrowDown) // Arrow down
+		}, ARROW_DOWN)
 
 		// Wait a bit for the update
 		// eslint-disable-next-line playwright/no-wait-for-timeout
